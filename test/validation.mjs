@@ -434,6 +434,25 @@ describe('validation tests', () => {
         loadLocale('en_US.UTF-8');
       }
     });
+
+    it('should not crash when Object.prototype property names are passed as flags', () => {
+      for (const flag of ['constructor', 'toString', 'valueOf', 'hasOwnProperty']) {
+        const argv = yargs([`--${flag}`, 'x']).parseSync();
+        expect(argv[flag]).to.equal('x');
+      }
+    });
+
+    it('should allow configuring conflicts on Object.prototype property names', done => {
+      yargs(['--constructor', 'a', '--other', 'b'])
+        .conflicts('constructor', 'other')
+        .fail(msg => {
+          msg.should.equal(
+            'Arguments constructor and other are mutually exclusive'
+          );
+          return done();
+        })
+        .parse();
+    });
   });
 
   describe('demand', () => {
